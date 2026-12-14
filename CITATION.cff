@@ -8,6 +8,7 @@ repository-code: "https://github.com/fekoester/MC_calc"
 authors:
   - family-names: "Köster"
     given-names: "Felix"
+    orcid: "https://orcid.org/0000-0002-3577-3690"
 keywords:
   - reservoir computing
   - memory capacity
