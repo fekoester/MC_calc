@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the method paper listed under references."
+title: "MC_calc: information processing capacity of a reservoir"
+type: software
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/fekoester/MC_calc"
+authors:
+  - family-names: "Köster"
+    given-names: "Felix"
+keywords:
+  - reservoir computing
+  - memory capacity
+  - information processing capacity
+  - echo state network
+references:
+  - type: article
+    title: "Information processing capacity of dynamical systems"
+    authors:
+      - family-names: "Dambre"
+        given-names: "Joni"
+      - family-names: "Verstraeten"
+        given-names: "David"
+      - family-names: "Schrauwen"
+        given-names: "Benjamin"
+      - family-names: "Massar"
+        given-names: "Serge"
+    journal: "Scientific Reports"
+    volume: 2
+    start: 514
+    year: 2012
+    doi: "10.1038/srep00514"

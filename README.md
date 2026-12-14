@@ -1,6 +1,39 @@
 # MC_calc: information processing capacity of a reservoir
 
+**Measure how much linear and nonlinear memory any reservoir computer, recurrent network or physical system has, from its recorded states.**
+
+[![CI](https://github.com/fekoester/MC_calc/actions/workflows/ci.yml/badge.svg)](https://github.com/fekoester/MC_calc/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](CMakeLists.txt)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+
+<p align="center">
+  <img src="docs/esn_capacity.png" width="640" alt="Information processing capacity of a 50-node ESN by degree and delay">
+  <br>
+  <em>The example in <code>examples/esn_example.py</code>: a 50-node tanh ESN with bias, total capacity 43.2 of 50. Without a bias,
+  a tanh reservoir is an odd function of its inputs and has no even-degree capacity at all, which makes a good sanity check.</em>
+</p>
+
 MC_calc computes the **nonlinear memory capacity** (information processing capacity, Dambre et al., *Sci. Rep.* 2, 514 (2012)) of a reservoir computer from its recorded states. A C++ program and a NumPy package are included; they implement the same algorithm and give the same numbers (tested).
+
+**Why:** the total capacity is bounded by the number of independent state variables, and how a system spends it
+(short vs. long memory, linear vs. nonlinear) predicts which tasks it can do. It is the standard task-independent
+benchmark for echo state networks, delay-based and photonic reservoirs.
+
+## Quick start
+
+```bash
+pip install git+https://github.com/fekoester/MC_calc.git
+python -m mc_calc states.npy inputs.npy --plot capacity.png    # states: (T, N), inputs: (T,) uniform in [-1, 1]
+```
+
+```python
+from mc_calc import information_processing_capacity
+res = information_processing_capacity(states, inputs, max_degree=3, max_delay=50)
+print(res.total_per_degree[1:], res.total)
+```
+
+The C++ program (`make && ./MC -h`) gives the same numbers on large state files; see [C++ program](#c-program).
 
 ## What is computed
 
@@ -28,10 +61,6 @@ The program scans all delays $0 \le k < D$ (`-steps_for_memory`) and degrees up 
 $$\theta = F \cdot \chi^2_{N}\text{-quantile}(1-p)\,/\,T, \qquad F = 4,\ p = 10^{-5}\ \text{(defaults)}.$$
 
 A scan over a delay stops after `-patience` (default 20) consecutive sub-threshold delays; `-patience 0` scans every delay.
-
-![capacity of a 50-node ESN](docs/esn_capacity.png)
-
-*The example in `examples/esn_example.py`: a 50-node tanh ESN with bias, total capacity 43.2 of 50. Without a bias, a tanh reservoir is an odd function of its inputs and has no even-degree capacity at all, which makes a good sanity check.*
 
 ## C++ program
 
@@ -91,7 +120,7 @@ from mc_calc import information_processing_capacity
 res = information_processing_capacity(states, inputs, max_degree=3, max_delay=50)
 print(res.total_per_degree[1:], res.total)        # capacity per degree, total
 res.linear_memory_function(50)                    # C[u_{t-k}] for k = 0..49
-res.plot()                                        # the figure above
+res.plot()                                        # the figure at the top
 ```
 
 - **Aligned arrays:** by default, `states` and `inputs` have the same length with `inputs[t]` driving `states[t]`. The first `max_delay − 1` rows are then dropped so every delay is defined.
@@ -133,3 +162,21 @@ With default settings the capacities are identical to v0.1. That was checked on 
   - Legendre values computed once per input
   - CMake
 - **New:** the `mc_calc` Python package (API, CLI, plots), tests, CI and an example.
+
+## Citation
+
+The method is from Dambre, Verstraeten, Schrauwen & Massar, *Information processing capacity of dynamical systems*,
+Sci. Rep. **2**, 514 (2012), [doi:10.1038/srep00514](https://doi.org/10.1038/srep00514). If you use this
+implementation, please cite that paper and this repository (GitHub's "Cite this repository" button uses
+[`CITATION.cff`](CITATION.cff)).
+
+## Related projects
+
+- [MMF](https://github.com/fekoester/MMF): closed-form linear memory capacity of delay-based reservoir computers (IEEE TNNLS 2024).
+- [AERes](https://github.com/fekoester/AERes): PyTorch library for attention-enhanced reservoir computing (arXiv:2312.16503).
+- [ASAERC](https://github.com/fekoester/ASAERC): attention readouts for a 2D PDE (physical) reservoir.
+- [Oscillator-Network-Simulation](https://github.com/fekoester/Oscillator-Network-Simulation): coupled SNIPER oscillators with delayed feedback.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
